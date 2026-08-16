@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>গ্রামোফোন | সোনালী দিনের গান</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Bengali:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --vintage-gold: #c5a059;
+            --deep-wood: #1a120b;
+            --paper: #e2c799;
+            --glass: rgba(255, 255, 255, 0.1);
+            --accent: #8b4513;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: url('https://img.icons8.com/ios-filled/20/c5a059/record-player.png'), auto;
+        }
+
+        body {
+            background-color: var(--deep-wood);
+            color: var(--paper);
+            font-family: 'Noto Serif Bengali', serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-image: 
+                radial-gradient(circle at center, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%),
+                url('https://www.transparenttextures.com/patterns/dark-wood.png');
+        }
+
+        /* Film Grain Overlay */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://media.giphy.com/media/oEI9uWUeez9ZK/giphy.gif');
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Vignette & Dust */
+        .vignette {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            box-shadow: inset 0 0 200px rgba(0,0,0,0.9);
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        .container {
+            text-align: center;
+            z-index: 10;
+            width: 100%;
+            max-width: 1200px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            color: var(--vintage-gold);
+            text-shadow: 3px 3px 10px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+            letter-spacing: 5px;
+            animation: fadeInDown 2s ease;
+        }
+
+        .subtitle {
+            font-style: italic;
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+
+        /* The Gramophone */
+        .gramophone-wrap {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+
+        .record-base {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 60px;
+            background: #2c1e14;
+            border-radius: 5px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            border-bottom: 4px solid #1a120b;
+        }
+
+        .record {
+            width: 280px;
+            height: 280px;
+            background: #111;
+            background-image: radial-gradient(circle, #333 1px, transparent 1px), 
+                              repeating-radial-gradient(circle, #111, #111 2px, #222 3px, #111 4px);
+            border-radius: 50%;
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            transition: transform 0.5s ease;
+            animation: none;
+        }
+
+        .record.playing {
+            animation: spin 3s linear infinite;
+        }
+
+        .record-label {
+            width: 90px;
+            height: 90px;
+            background: #8b0000;
+            border-radius: 50%;
+            border: 3px solid var(--vintage-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--paper);
+            font-size: 0.6rem;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .horn {
+            position: absolute;
+            top: -120px;
+            right: -60px;
+            width: 200px;
+            height: 200px;
+            background: var(--vintage-gold);
+            clip-path: polygon(100% 0%, 0% 100%, 100% 100%);
+            transform: rotate(-45deg);
+            background: linear-gradient(45deg, #8b6b23, var(--vintage-gold), #8b6b23);
+            border-radius: 0 0 100% 0;
+            z-index: -1;
+            filter: drop-shadow(5px 5px 15px rgba(0,0,0,0.5));
+        }
+
+        .needle-arm {
+            position: absolute;
+            top: 20px;
+            right: 0;
+            width: 150px;
+            height: 10px;
+            background: #444;
+            transform-origin: right center;
+            transform: rotate(45deg);
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 15;
+            border-radius: 5px;
+        }
+
+        .needle-arm.active {
+            transform: rotate(15deg);
+        }
+
+        /* Quotes Section */
+        .quotes-container {
+            height: 60px;
+            margin-top: 50px;
+            font-size: 1.5rem;
+            font-style: italic;
+            color: var(--paper);
+            text-shadow: 1px 1px 2px black;
+        }
+
+        #quote {
+            transition: opacity 1s ease;
+        }
+
+        /* Glassmorphism Player */
+        .player-controls {
+            position: fixed;
+            bottom: 30px;
+            width: 90%;
+            max-width: 600px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 100px;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .track-info {
+            flex: 1;
+            margin-right: 20px;
+        }
+
+        .track-name {
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--vintage-gold);
+            font-weight: bold;
+        }
+
+        .status {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+        }
+
+        .btns {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .btns i {
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            color: var(--paper);
+        }
+
+        .btns i:hover {
+            color: var(--vintage-gold);
+            transform: scale(1.2);
+        }
+
+        #play-btn {
+            font-size: 2rem;
+        }
+
+        /* Side Details */
+        .stamp {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            width: 100px;
+            opacity: 0.5;
+            transform: rotate(15deg);
+        }
+
+        .label-tag {
+            position: fixed;
+            left: 40px;
+            bottom: 120px;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            border-left: 1px solid var(--vintage-gold);
+            padding-left: 10px;
+            font-size: 0.8rem;
+            opacity: 0.6;
+            letter-spacing: 4px;
+        }
+
+        /* Animations */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Fun Interaction Layer */
+        .click-spark {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--vintage-gold);
+            pointer-events: none;
+            animation: spark 0.6s linear forwards;
+        }
+
+        @keyframes spark {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(4); opacity: 0; }
+        }
+
+        /* Hidden YT Player */
+        #youtube-player {
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 3rem; }
+            .gramophone-wrap { transform: scale(0.7); }
+            .quotes-container { font-size: 1.1rem; }
+            .player-controls { padding: 10px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay"></div>
+    <div class="vignette"></div>
+
+    <img src="https://upload.wikimedia.org/wikipedia/en/thumb/5/53/His_Master%27s_Voice.svg/1200px-His_Master%27s_Voice.svg.png" class="stamp" alt="HMV Logo">
+
+    <div class="label-tag">কালজয়ী সুর - আকাশবাণী কলকাতা</div>
+
+    <div class="container">
+        <h1>গ্রামোফোন</h1>
+        <p class="subtitle">স্মৃতির সরণি বেয়ে ফিরে আসা সেই সোনালী দিনগুলি</p>
+
+        <div class="gramophone-wrap" id="gramophone">
+            <div class="horn"></div>
+            <div class="record-base"></div>
+            <div class="record" id="record-disc">
+                <div class="record-label">
+                    HIS MASTER'S VOICE<br>
+                    <small>Bengali Classics</small>
+                </div>
+            </div>
+            <div class="needle-arm" id="needle"></div>
+        </div>
+
+        <div class="quotes-container">
+            <p id="quote">"মুছে যাওয়া দিনগুলি আমায় যে পিছু ডাকে..."</p>
+        </div>
+    </div>
+
+    <div class="player-controls">
+        <div class="track-info">
+            <div class="status" id="status-text">সুচিপত্র: নিস্তব্ধ</div>
+            <div class="track-name" id="track-title">Hemanta, Manna & More...</div>
+        </div>
+        <div class="btns">
+            <i class="fas fa-step-backward" onclick="prevVideo()"></i>
+            <i class="fas fa-play" id="play-btn" onclick="togglePlay()"></i>
+            <i class="fas fa-step-forward" onclick="nextVideo()"></i>
+        </div>
+    </div>
+
+    <!-- Hidden IFrame for Music -->
+    <div id="youtube-player"></div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        const quotes = [
+            '"মুছে যাওয়া দিনগুলি আমায় যে পিছু ডাকে..."',
+            '"কফি হাউসের সেই আড্ডাটা আজ আর নেই..."',
+            '"তুমি যে আমার ওগো তুমি যে আমার..."',
+            '"এই রাত তোমার আমার, ওই চাঁদ তোমার আমার..."',
+            '"রানার! রানার! জানা অজানার বোঝা তার কাঁধে..."',
+            '"ও নদী রে, একটি কথা শুধাই শুধু তোমারে..."',
+            '"আমার বলার কিছু ছিল না..."'
+        ];
+
+        let quoteIndex = 0;
+        const quoteElement = document.getElementById('quote');
+        const playBtn = document.getElementById('play-btn');
+        const record = document.getElementById('record-disc');
+        const needle = document.getElementById('needle');
+        const statusText = document.getElementById('status-text');
+
+        // Quote Rotation
+        setInterval(() => {
+            quoteElement.style.opacity = 0;
+            setTimeout(() => {
+                quoteIndex = (quoteIndex + 1) % quotes.length;
+                quoteElement.innerText = quotes[quoteIndex];
+                quoteElement.style.opacity = 1;
+            }, 1000);
+        }, 5000);
+
+        // YouTube API Integration
+        let player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '0',
+                width: '0',
+                videoId: 'DUrYPp1I_hU',
+                playerVars: {
+                    'listType': 'playlist',
+                    'list': 'DUrYPp1I_hU', // Fallback as video ID is part of a list
+                    'autoplay': 0,
+                    'controls': 0
+                },
+                events: {
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function togglePlay() {
+            const state = player.getPlayerState();
+            if (state === 1) {
+                player.pauseVideo();
+            } else {
+                player.playVideo();
+                playClickSound(); // Interaction sound
+            }
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.PLAYING) {
+                playBtn.classList.remove('fa-play');
+                playBtn.classList.add('fa-pause');
+                record.classList.add('playing');
+                needle.classList.add('active');
+                statusText.innerText = "এখন বাজছে: সুরের ধারা";
+            } else {
+                playBtn.classList.remove('fa-pause');
+                playBtn.classList.add('fa-play');
+                record.classList.remove('playing');
+                needle.classList.remove('active');
+                statusText.innerText = "সুচিপত্র: বিরাম";
+            }
+        }
+
+        function nextVideo() { player.nextVideo(); }
+        function prevVideo() { player.previousVideo(); }
+
+        // Keyboard Interaction
+        window.addEventListener('keydown', (e) => {
+            if(e.code === 'Space' || e.key === 'p') {
+                togglePlay();
+                createSpark(window.innerWidth/2, window.innerHeight/2);
+            }
+        });
+
+        // Click interaction spark
+        window.addEventListener('mousedown', (e) => {
+            createSpark(e.clientX, e.clientY);
+        });
+
+        function createSpark(x, y) {
+            const spark = document.createElement('div');
+            spark.className = 'click-spark';
+            spark.style.left = x + 'px';
+            spark.style.top = y + 'px';
+            document.body.appendChild(spark);
+            setTimeout(() => spark.remove(), 600);
+        }
+
+        // Fake Scratch Sound for Nostalgia
+        function playClickSound() {
+            const context = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = context.createOscillator();
+            const gain = context.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(150, context.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(0.01, context.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, context.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.1);
+            oscillator.connect(gain);
+            gain.connect(context.destination);
+            oscillator.start();
+            oscillator.stop(context.currentTime + 0.1);
+        }
+
+        // Gramophone manual interaction
+        document.getElementById('gramophone').addEventListener('click', () => {
+            togglePlay();
+        });
+    </script>
+</body>
+</html>
